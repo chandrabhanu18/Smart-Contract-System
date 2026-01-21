@@ -1,0 +1,28 @@
+# Development Dockerfile with live reload
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install dumb-init
+RUN apk add --no-cache dumb-init curl
+
+# Copy package files
+COPY package.json ./
+
+# Install dependencies with legacy peer deps
+RUN npm install --legacy-peer-deps
+
+# Copy all project files
+COPY . .
+
+# Compile contracts
+RUN npx hardhat compile
+
+EXPOSE 8545
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:8545 || exit 1
+
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+
+CMD ["npx", "hardhat", "node"]

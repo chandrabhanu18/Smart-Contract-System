@@ -1,0 +1,35 @@
+{
+  "name": "uups-token-vault",
+  "version": "1.0.0",
+  "description": "Production-grade upgradeable smart contract system using UUPS proxy pattern",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "deploy-v1": "hardhat run scripts/deploy-v1.js",
+    "upgrade-v2": "hardhat run scripts/upgrade-to-v2.js",
+    "upgrade-v3": "hardhat run scripts/upgrade-to-v3.js"
+  },
+  "keywords": [
+    "ethereum",
+    "solidity",
+    "upgradeable",
+    "proxy",
+    "uups"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.0",
+    "@nomicfoundation/hardhat-ethers": "^3.1.0",
+    "@openzeppelin/hardhat-upgrades": "^2.0.0",
+    "chai": "^4.3.0",
+    "hardhat": "^2.19.0",
+    "ethers": "^6.10.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "@openzeppelin/contracts-upgradeable": "^5.0.0"
+  }
+}

@@ -1,0 +1,207 @@
+name: UUPS TokenVault Proxy System
+version: "1.0"
+description: Production-grade upgradeable smart contract system using UUPS proxy pattern
+
+setup:
+  - command: "npm install"
+    description: "Install project dependencies"
+
+compile:
+  - command: "npx hardhat compile"
+    description: "Compile all smart contracts"
+
+test:
+  - command: "npx hardhat test test/TokenVaultV1.test.js"
+    description: "Run TokenVaultV1 tests"
+  - command: "npx hardhat test test/upgrade-v1-to-v2.test.js"
+    description: "Run V1 to V2 upgrade tests"
+  - command: "npx hardhat test test/upgrade-v2-to-v3.test.js"
+    description: "Run V2 to V3 upgrade tests"
+  - command: "npx hardhat test test/security.test.js"
+    description: "Run security tests"
+  - command: "npx hardhat test"
+    description: "Run all tests"
+
+deploy:
+  - command: "npx hardhat run scripts/deploy-v1.js"
+    description: "Deploy TokenVaultV1"
+  - command: "npx hardhat run scripts/upgrade-to-v2.js <PROXY_ADDRESS>"
+    description: "Upgrade to TokenVaultV2 (requires proxy address)"
+  - command: "npx hardhat run scripts/upgrade-to-v3.js <PROXY_ADDRESS>"
+    description: "Upgrade to TokenVaultV3 (requires proxy address)"
+
+verification:
+  - name: "Contract Compilation"
+    description: "All contracts compile without errors"
+    command: "npx hardhat compile"
+  
+  - name: "Test Coverage"
+    description: "All required test cases pass with minimum 90% coverage"
+    command: "npx hardhat test"
+  
+  - name: "UUPS Proxy Implementation"
+    description: "All contracts correctly implement UUPS upgradeable pattern"
+    check: "Storage layout preserved across upgrades, access control enforced"
+  
+  - name: "State Preservation"
+    description: "User balances and vault configuration survive upgrades"
+    check: "V1→V2 and V2→V3 upgrades preserve all state"
+  
+  - name: "Security Properties"
+    description: "Prevents reinitialization, unauthorized upgrades, and storage collisions"
+    check: "Direct initialization blocked, access control enforced, storage gaps used"
+
+contracts:
+  - name: "TokenVaultV1"
+    path: "contracts/TokenVaultV1.sol"
+    type: "UUPS Implementation"
+    functions:
+      - "initialize(address, address, uint256)"
+      - "deposit(uint256)"
+      - "withdraw(uint256)"
+      - "balanceOf(address)"
+      - "totalDeposits()"
+      - "getDepositFee()"
+      - "getImplementationVersion()"
+  
+  - name: "TokenVaultV2"
+    path: "contracts/TokenVaultV2.sol"
+    type: "UUPS Implementation"
+    functions:
+      - "initialize(address, address, uint256)"
+      - "initializeV2()"
+      - "deposit(uint256)"
+      - "withdraw(uint256)"
+      - "balanceOf(address)"
+      - "totalDeposits()"
+      - "getDepositFee()"
+      - "getImplementationVersion()"
+      - "setYieldRate(uint256)"
+      - "getYieldRate()"
+      - "claimYield()"
+      - "getUserYield(address)"
+      - "pauseDeposits()"
+      - "unpauseDeposits()"
+      - "isDepositsPaused()"
+  
+  - name: "TokenVaultV3"
+    path: "contracts/TokenVaultV3.sol"
+    type: "UUPS Implementation"
+    functions:
+      - "initialize(address, address, uint256)"
+      - "initializeV2()"
+      - "initializeV3()"
+      - "deposit(uint256)"
+      - "withdraw(uint256)"
+      - "balanceOf(address)"
+      - "totalDeposits()"
+      - "getDepositFee()"
+      - "getImplementationVersion()"
+      - "setYieldRate(uint256)"
+      - "getYieldRate()"
+      - "claimYield()"
+      - "getUserYield(address)"
+      - "pauseDeposits()"
+      - "unpauseDeposits()"
+      - "isDepositsPaused()"
+      - "emergencyWithdraw()"
+      - "setWithdrawalDelay(uint256)"
+      - "getWithdrawalDelay()"
+      - "requestWithdrawal(uint256)"
+      - "executeWithdrawal()"
+      - "getWithdrawalRequest(address)"
+  
+  - name: "MockERC20"
+    path: "contracts/mocks/MockERC20.sol"
+    type: "Testing Mock"
+    functions:
+      - "constructor(uint256)"
+      - "mint(address, uint256)"
+      - "burn(uint256)"
+
+test_files:
+  - name: "TokenVaultV1.test.js"
+    path: "test/TokenVaultV1.test.js"
+    tests:
+      - "should initialize with correct parameters"
+      - "should allow deposits and update balances"
+      - "should deduct deposit fee correctly"
+      - "should allow withdrawals and update balances"
+      - "should prevent withdrawal of more than balance"
+      - "should prevent reinitialization"
+  
+  - name: "upgrade-v1-to-v2.test.js"
+    path: "test/upgrade-v1-to-v2.test.js"
+    tests:
+      - "should preserve user balances after upgrade"
+      - "should preserve total deposits after upgrade"
+      - "should maintain admin access control after upgrade"
+      - "should allow setting yield rate in V2"
+      - "should calculate yield correctly"
+      - "should prevent non-admin from setting yield rate"
+      - "should allow pausing deposits in V2"
+  
+  - name: "upgrade-v2-to-v3.test.js"
+    path: "test/upgrade-v2-to-v3.test.js"
+    tests:
+      - "should preserve all V2 state after upgrade"
+      - "should allow setting withdrawal delay"
+      - "should handle withdrawal requests correctly"
+      - "should enforce withdrawal delay"
+      - "should allow emergency withdrawals"
+      - "should prevent premature withdrawal execution"
+  
+  - name: "security.test.js"
+    path: "test/security.test.js"
+    tests:
+      - "should prevent direct initialization of implementation contracts"
+      - "should prevent unauthorized upgrades"
+      - "should use storage gaps for future upgrades"
+      - "should not have storage layout collisions across versions"
+      - "should prevent function selector clashing"
+
+key_features:
+  - UUPS Proxy Pattern Implementation
+  - Storage Layout Management with Gaps
+  - Access Control (DEFAULT_ADMIN_ROLE, UPGRADER_ROLE, PAUSER_ROLE)
+  - Initialization Security (Initializer Modifier, _disableInitializers)
+  - Multi-Version State Preservation
+  - Deposit Fee Calculation
+  - Yield Generation and Claiming
+  - Deposit Pause/Unpause Mechanism
+  - Withdrawal Delay System
+  - Emergency Withdrawal Bypass
+
+storage_strategy:
+  main_storage:
+    - IERC20 token
+    - address admin
+    - uint256 depositFee
+    - mapping(address => uint256) userBalances
+    - uint256 totalDeposits
+  
+  yield_storage: (V2+)
+    - uint256 yieldRate
+    - mapping(address => uint256) accumulatedYield
+    - mapping(address => uint256) lastClaimTime
+    - bool depositsPaused
+    - uint256 __gap1
+    - uint256 __gap2
+  
+  withdrawal_storage: (V3+)
+    - uint256 withdrawalDelay
+    - mapping(address => WithdrawalRequest) withdrawalRequests
+    - uint256 __gap1
+
+access_control:
+  roles:
+    - DEFAULT_ADMIN_ROLE: "Granted to admin on initialization"
+    - UPGRADER_ROLE: "Can authorize upgrades via _authorizeUpgrade"
+    - PAUSER_ROLE: "Can pause/unpause deposits (V2+)"
+  
+  protected_functions:
+    - setYieldRate: "DEFAULT_ADMIN_ROLE"
+    - pauseDeposits: "PAUSER_ROLE"
+    - unpauseDeposits: "PAUSER_ROLE"
+    - setWithdrawalDelay: "DEFAULT_ADMIN_ROLE"
+    - _authorizeUpgrade: "UPGRADER_ROLE"

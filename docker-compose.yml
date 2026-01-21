@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Hardhat Node Service
+  hardhat-node:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: token-vault-hardhat
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./contracts:/app/contracts
+      - ./scripts:/app/scripts
+      - ./test:/app/test
+      - ./hardhat.config.js:/app/hardhat.config.js
+    command: npx hardhat node
+    networks:
+      - token-vault-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8545"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Test Service
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: token-vault-tests
+    depends_on:
+      - hardhat-node
+    volumes:
+      - ./test:/app/test
+      - ./contracts:/app/contracts
+      - ./artifacts:/app/artifacts
+    environment:
+      - NODE_ENV=test
+    command: npm test
+    networks:
+      - token-vault-network
+
+networks:
+  token-vault-network:
+    driver: bridge
+
+volumes:
+  node_modules:
+  artifacts:
